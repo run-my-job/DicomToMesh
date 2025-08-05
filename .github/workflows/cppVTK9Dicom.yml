@@ -4,21 +4,23 @@ on: [push, pull_request]
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     steps:
-    - uses: actions/checkout@v1
-    - name: Install packages 
-      run: sudo apt-get update && sudo apt-get install -y build-essential cmake libglvnd-dev libproj-dev libvtk9-dev libvtk9-qt-dev 
-    - name: Check installed versions
-      run: cmake --version 
-    - name: Configure Simple
-      run:  mkdir build && cd build && cmake -DTESTDICOM2MESH=ON -DTESTDICOM2MESHLIB=ON -DBUILD_GUI=OFF -DUSE_VTK_DICOM=OFF ..
-    - name: Build D2M Simple
-      run: cd build && make
-    - name: Run Test Simple
-      run: ./build/lib/runLibTests && ./build/dicom2mesh/runD2MTests
-    - name: Run Smoke Test Dicom2Mesh
-      run: |
+      - uses: actions/checkout@v1
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install -y build-essential 
+          cmake libglvnd-dev libproj-dev libvtk9-dev libvtk9-qt-dev
+      - name: Check installed versions
+        run: cmake --version
+      - name: Configure Simple
+        run: mkdir build && cd build && cmake -DTESTDICOM2MESH=ON 
+          -DTESTDICOM2MESHLIB=ON -DBUILD_GUI=OFF -DUSE_VTK_DICOM=OFF ..
+      - name: Build D2M Simple
+        run: cd build && make
+      - name: Run Test Simple
+        run: ./build/lib/runLibTests && ./build/dicom2mesh/runD2MTests
+      - name: Run Smoke Test Dicom2Mesh
+        run: |
           if ./build/dicom2mesh/dicom2mesh -h | grep -q "How to use dicom2Mesh:"; then
               echo "Smoke test passed: Application started successfully."
           else
@@ -26,7 +28,7 @@ jobs:
               exit 1
           fi
 
-    - name: Clean
-      run: rm -rf build
+      - name: Clean
+        run: rm -rf build
 
 
